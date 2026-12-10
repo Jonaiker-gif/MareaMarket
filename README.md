@@ -91,7 +91,7 @@ Aplicación pública: **[mareamarket.vercel.app](https://mareamarket.vercel.app)
 
 Repositorio público: [Jonaiker-gif/MareaMarket](https://github.com/Jonaiker-gif/MareaMarket), rama `main`. GitHub Actions ejecuta instalación reproducible, check y build en cada push/PR. Vercel está conectado al repositorio y tiene configuradas `VITE_SUPABASE_URL` y `VITE_SUPABASE_PUBLISHABLE_KEY` para Production y Preview. La compilación usa `npm run build` y el directorio `dist` (incluidos en `vercel.json`). Nunca subir `.env.local` a GitHub.
 
-El formulario de [Builder Day Manta](https://supabase.com/builderday/city/manta) tiene los dos enlaces preparados, pero aún no se ha enviado. El portal captura una vista previa fija y no permite editar la ficha después del envío.
+**MareaMarket fue enviado y aceptado en [Builder Day Manta](https://supabase.com/builderday/city/manta).** El portal confirmó los cinco controles: aplicación accesible, repositorio propio y nuevo, captura y video, fair-play y aparición en el ranking. El código y el sitio desplegado pueden seguir mejorándose; el portal conserva la vista previa capturada al enviar.
 
 ## Reglas del MVP
 

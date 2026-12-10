@@ -12,7 +12,7 @@ El usuario también autorizó crear un repositorio público en GitHub y desplega
 
 Repositorio publicado: https://github.com/Jonaiker-gif/MareaMarket (main). Producción en Vercel: https://mareamarket.vercel.app. Ambos entornos Production/Preview tienen las variables VITE_ públicas del proyecto correcto.
 
-El formulario de Builder Day Manta tiene los enlaces preparados, sin enviar. La ficha y su vista previa no se pueden editar después del envío; el usuario debe decidir el momento de entrega mientras se continúa el MVP.
+El usuario autorizó enviar la versión actual a Builder Day Manta. La entrega fue aceptada y el portal confirmó sus cinco controles y la aparición en el ranking. Se puede continuar mejorando el repositorio y el sitio desplegado; no borrar ni volver a enviar la ficha sin petición explícita, porque se perderían los votos.
 
 ## Stack y organización
 
