@@ -1,0 +1,69 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap');
+
+:root {
+  font-family: 'DM Sans', system-ui, sans-serif;
+  color: #183d3d;
+  background: #f8faf7;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  --color-ocean: #086d68;
+  --color-muted: #5b706e;
+  --color-line: #dde7e1;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; min-width: 320px; }
+html { scroll-behavior: smooth; scroll-padding-top: 2rem; }
+a { color: inherit; text-decoration: none; }
+a:focus-visible { outline: 3px solid #b56a18; outline-offset: 5px; }
+h1, h2, h3, .brand { font-family: 'Manrope', system-ui, sans-serif; }
+.page-shell { width: min(1120px, calc(100% - 64px)); margin: 0 auto; }
+.skip-link { position: absolute; top: -5rem; left: 1rem; padding: 1rem; background: white; z-index: 10; }
+.skip-link:focus { top: 1rem; }
+.site-header { display: flex; align-items: center; justify-content: space-between; padding: 1.75rem 0; border-bottom: 1px solid var(--color-line); gap: 1rem; }
+.brand { display: inline-flex; align-items: center; gap: 0.7rem; font-weight: 800; font-size: 1.4rem; letter-spacing: -0.06em; }
+.brand-accent { color: var(--color-ocean); }
+.location { display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.85rem; color: var(--color-muted); }
+.hero { display: grid; grid-template-columns: 1.3fr 1fr; align-items: center; gap: 3rem; padding: 5rem 0; }
+.eyebrow { display: flex; align-items: center; gap: 0.55rem; font-weight: 700; font-size: 0.65rem; letter-spacing: 0.14em; color: var(--color-ocean); }
+.status-dot { width: 0.45rem; height: 0.45rem; background: var(--color-ocean); border-radius: 50%; }
+h1 { margin: 1.35rem 0; font-size: clamp(2.5rem, 4.7vw, 3.7rem); font-weight: 800; letter-spacing: -0.055em; line-height: 1.14; }
+h1 span { color: var(--color-ocean); }
+.hero-description { max-width: 32rem; color: var(--color-muted); line-height: 1.8; font-size: 1.02rem; }
+.primary-link { display: inline-flex; align-items: center; gap: 1.4rem; margin-top: 1.25rem; padding: 0.95rem 1.25rem; background: var(--color-ocean); color: white; border-radius: 0.6rem; font-weight: 500; font-size: 0.9rem; transition: background 150ms ease; }
+.primary-link:hover { background: #075753; }
+.hero-note { font-size: 0.75rem; color: var(--color-muted); margin-top: 1rem; }
+.sea-art { position: relative; overflow: hidden; aspect-ratio: 1 / 1; border-radius: 46% 46% 1.25rem 1.25rem; color: var(--color-ocean); background: #e4eee5; }
+.sea-art svg { position: absolute; width: 100%; height: 100%; inset: 0; }
+.sun { position: absolute; top: 17%; right: 18%; width: 5.5rem; height: 5.5rem; background: #f1ce81; border-radius: 50%; }
+.sea-caption { position: absolute; bottom: 1.5rem; left: 0; width: 100%; text-align: center; color: #fff; font-size: 0.6rem; letter-spacing: 0.16em; font-weight: 700; }
+.proposal { padding: 0.5rem 0 3.5rem; }
+.section-heading { display: flex; align-items: flex-end; justify-content: space-between; margin-bottom: 1.7rem; gap: 1rem; }
+h2 { margin: 0.75rem 0 0; font-size: clamp(1.5rem, 3vw, 1.9rem); font-weight: 700; letter-spacing: -0.045em; }
+.stage-badge { border: 1px solid var(--color-line); color: var(--color-muted); padding: 0.4rem 0.75rem; border-radius: 2rem; font-size: 0.7rem; white-space: nowrap; }
+.feature-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
+.availability-note { margin: 1.5rem 0 0; text-align: center; color: var(--color-muted); font-size: 0.8rem; line-height: 1.6; }
+.site-footer { display: flex; justify-content: space-between; gap: 1rem; border-top: 1px solid var(--color-line); padding: 1.5rem 0; font-size: 0.7rem; line-height: 1.6; color: var(--color-muted); }
+
+@media (max-width: 800px) {
+  .hero { gap: 2rem; padding: 3rem 0; }
+  .feature-grid { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 600px) {
+  .page-shell { width: calc(100% - 40px); }
+  .site-header { padding: 1.25rem 0; flex-wrap: wrap; }
+  .brand { font-size: 1.25rem; }
+  .location { font-size: 0.75rem; }
+  .hero { grid-template-columns: 1fr; padding: 3rem 0 2.5rem; }
+  .sea-art { width: min(100%, 330px); justify-self: center; }
+  .section-heading { align-items: flex-start; flex-direction: column; }
+  .site-footer { flex-direction: column; gap: 0.4rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .primary-link { transition: none; }
+}
