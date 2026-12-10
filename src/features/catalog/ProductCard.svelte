@@ -3,6 +3,7 @@
   import ProductVisual from './ProductVisual.svelte'
   import { formatPrice } from './model'
   import type { CatalogProduct } from './types'
+  import AddToListButton from '../shopping-list/AddToListButton.svelte'
   let { product, oncompare }: { product: CatalogProduct; oncompare: (id: string) => void } = $props()
 </script>
 
@@ -23,5 +24,6 @@
       </div>
       <button class="compare-button" aria-label={`Comparar precios de ${product.name}`} onclick={() => oncompare(product.id)}>Comparar <ArrowUpRight size={17} aria-hidden="true" /></button>
     </div>
+    <AddToListButton productId={product.id} name={product.name} />
   </div>
 </article>

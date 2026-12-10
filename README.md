@@ -8,7 +8,7 @@ Catálogo y comparador público de productos del mar para Manta, Ecuador. Svelte
 - GitHub público: [Jonaiker-gif/MareaMarket](https://github.com/Jonaiker-gif/MareaMarket), rama `main`.
 - Único proyecto Supabase autorizado: **mareamarket**, referencia `vtolulgzwnozoqacyuxp`.
 
-## Estado: etapa 3
+## Estado: etapa 4, lista de compras inteligente
 
 Catálogo conectado a las tablas reales `products`, `merchants` y `offers` mediante `getSupabaseClient()`, tipado con el esquema generado de Supabase. Incluye:
 
@@ -21,7 +21,7 @@ Catálogo conectado a las tablas reales `products`, `merchants` y `offers` media
 
 **Datos de demostración:** los 8 productos, 4 comerciantes ficticios y 32 ofertas iniciales tienen `is_demo=true`. No son precios reales de Manta. Los comerciantes llevan `[DEMO]` en el nombre y `user_id=NULL`. El aviso es visible tanto en catálogo como en comparador; los datos siempre provienen de Supabase.
 
-La lista de compras, autenticación y panel de comerciantes quedan para etapas posteriores. Esta etapa no modifica la base de datos, las migraciones, TradeVisionAI ni la ficha del evento.
+La lista de compras está implementada. Autenticación y panel de comerciantes quedan pendientes. Esta etapa no modifica la base de datos, las migraciones, TradeVisionAI ni la ficha del evento.
 
 ## Inicio local
 
@@ -62,7 +62,7 @@ src/
       model.ts                     Búsqueda, orden y cálculos
       service.ts                   Lecturas y ciclo de Realtime
       types.ts                     Tipos derivados de Database
-    shopping-list/                 Reservado para lista de compras
+    shopping-list/                 Componentes, estado, storage y cálculos de compra
     merchants/                     Reservado para panel autenticado
 supabase/migrations/               Migraciones YA aplicadas por MCP
 supabase/tests/security.sql        Verificaciones SQL de solo lectura
@@ -72,7 +72,7 @@ scripts/verify-supabase.mjs        Lectura real de Data API y suscripción
 vercel.json                       Configuración de compilación
 ```
 
-`CatalogProduct` y sus ofertas pueden reutilizarse para la futura lista de compras. La selección guarda el identificador y deriva los datos vigentes para no dejar precios obsoletos en un comparador abierto.
+`CatalogProduct` y sus ofertas alimentan comparador y lista. Solo se guardan identificadores y cantidades; los precios se derivan siempre del catálogo vigente.
 
 ## Sincronización y recuperación
 
@@ -92,7 +92,7 @@ Las dos migraciones locales ya están aplicadas y alineadas con el historial rem
 
 ```sh
 npm run check
-npm run test:catalog
+npm test
 npm run build
 npm run verify:supabase
 npm run preview
@@ -108,10 +108,30 @@ Las verificaciones de RLS de la etapa 2 inspeccionaron permisos y políticas en 
 
 ## Publicación y límites
 
-GitHub Actions ejecuta `npm ci`, check, pruebas de catálogo y build en cada push/PR. Vercel está conectado a main y tiene las dos variables públicas configuradas para Production y Preview; compila con `npm run build` y publica `dist/`. No se versionan `.env.local`, `dist`, node_modules ni archivos temporales de Supabase.
+GitHub Actions ejecuta `npm ci`, check, ambas suites de pruebas y build en cada push/PR. Vercel está conectado a main y tiene las dos variables públicas configuradas para Production y Preview; compila con `npm run build` y publica `dist/`. No se versionan `.env.local`, `dist`, node_modules ni archivos temporales de Supabase.
 
 MareaMarket ya fue aceptado en [Builder Day Manta](https://supabase.com/builderday/city/manta). La ficha del evento permanece intacta; el repositorio y el sitio pueden seguir mejorándose.
 
-Límites del MVP: el catálogo actual cabe en una lectura de la Data API; habrá que paginar para conjuntos grandes. Las imágenes vacías usan ilustraciones. Solo offers tiene Realtime; los cambios de productos/comerciantes se recuperan al actualizar, volver a la pestaña o recibir eventos de ofertas. La lista de compras y el panel quedan pendientes.
+Límites del MVP: el catálogo actual cabe en una lectura de la Data API; habrá que paginar para conjuntos grandes. Las imágenes vacías usan ilustraciones. Solo offers tiene Realtime; los cambios de productos/comerciantes se recuperan al actualizar, volver a la pestaña o recibir eventos de ofertas. El panel de comerciantes queda pendiente.
+
+## Lista inteligente y persistencia
+
+Agrega desde tarjetas o comparador y abre **Mi lista** en el encabezado, con contador de productos únicos. Puedes editar libras, eliminar productos y vaciar con confirmación. Se persiste en el mismo navegador/origen. localStorage guarda solo `{ productId, quantity }` bajo `mareamarket.shopping-list.v1`, nunca precios, nombres ni comerciantes.
+
+Se validan UUID, estructura, duplicados y cantidades al recuperar; se descartan campos adicionales. Ante fallos de almacenamiento, la lista funciona en memoria con un aviso. Límites: 100 productos, de 0,001 a 1.000 lb y hasta 3 decimales. Cantidades inválidas no se guardan y bloquean el resumen hasta corregirlas.
+
+La compra mínima elige la oferta disponible más barata por producto y agrupa por comerciante. El mayor costo comparable usa el mayor precio disponible de cada producto con el mismo peso. Se multiplican centavos por milésimas con enteros/BigInt y se redondea cada subtotal (medio centavo hacia arriba) antes de sumar. El porcentaje usa el mayor total como denominador; si todo redondea a cero, el porcentaje es cero.
+
+Si falta un producto o su disponibilidad, se muestra **Compra incompleta**, sin total ni ahorro de toda la lista. El subtotal disponible se identifica como parcial. Se busca también el comerciante más económico que pueda cubrir todos los productos; si ninguno puede, se indica. **El ahorro no incluye transporte**, reservas ni pedidos.
+
+La lista reutiliza los mismos CatalogProduct reactivos y el único canal del catálogo. Los cambios de ofertas recalculan recomendaciones y totales. Lista y comparador muestran avisos si los precios están desactualizados o pendientes de confirmación.
+
+Archivos en `src/features/shopping-list/`: `model.ts`, `storage.ts`, `state.svelte.ts`, `ShoppingList.svelte`, `QuantityInput.svelte` y `AddToListButton.svelte`.
+
+`npm test` ejecuta 14 pruebas (6 existentes y 8 nuevas). Las nuevas cubren enteros y decimales, redondeo, totales/porcentajes, agotados/productos borrados, empates, actualización de precios, lista vacía, múltiples comerciantes, alternativa única y persistencia/recuperación de datos corruptos. Los fixtures solo se usan en pruebas.
+
+En navegador se comprobaron adición desde tarjeta y comparador, contador, rechazo de cero, persistencia de 1,5 lb tras recargar, eliminación, vaciado y estado vacío. Con 1,5 lb de atún y 1 lb de camarón: mínimo $9,15, mayor comparable $10,83, ahorro $1,68 (15,5%) y alternativa en un establecimiento $9,45. Diálogo móvil de 390 px sin desbordamiento ni errores de consola.
+
+La lista no se sincroniza entre dispositivos o pestañas abiertas simultáneamente. Los cambios de ofertas se prueban sin escribir en Supabase (simulación más lectura/suscripción real verificadas en la etapa anterior).
 
 Consulta AGENTS.md antes de continuar otra etapa.

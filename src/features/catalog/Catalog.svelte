@@ -7,6 +7,8 @@
   import { buildCatalog, filterCatalog } from './model'
   import { startCatalogSync } from './service'
   import type { CatalogSnapshot, ConnectionState, SortOrder } from './types'
+  import ShoppingList from '../shopping-list/ShoppingList.svelte'
+  import { shoppingList } from '../shopping-list/state.svelte.ts'
 
   let snapshot = $state<CatalogSnapshot>({ products: [], merchants: [], offers: [] })
   let loaded = $state(false)
@@ -28,6 +30,7 @@
   const hasDemo = $derived(products.some((product) => product.hasDemoData) || snapshot.merchants.some((merchant) => merchant.is_demo))
   const availableCount = $derived(products.reduce((total, product) => total + product.availableOffers.length, 0))
   const connectionLabel = $derived(connection === 'offline' ? 'Sin conexión' : connection === 'live' ? (error ? 'Conectado · datos pendientes' : refreshing ? 'Sincronizando' : 'En vivo') : connection === 'connecting' ? 'Conectando' : 'Reconectando')
+  const stalePrices = $derived(!loaded || !!error || connection !== 'live')
 
   function resetFilters() { query = ''; category = ''; onlyAvailable = false; sort = 'price-asc' }
   function retry() {
@@ -51,7 +54,7 @@
       error = 'El catálogo no está disponible en este momento. Inténtalo de nuevo en unos instantes.'
     }
   }
-  onMount(() => { initialize(); return () => sync?.stop() })
+  onMount(() => { shoppingList.load(); initialize(); return () => sync?.stop() })
 </script>
 
 <section id="catalogo" aria-labelledby="catalog-title">
@@ -97,4 +100,6 @@
   {/if}
 </section>
 
-{#if selected}<PriceComparator product={selected} onclose={() => { selectedId = null }} />{/if}
+<p class="sr-only" role="status">{shoppingList.message}</p>
+{#if selected}<PriceComparator product={selected} stale={stalePrices} onclose={() => { selectedId = null }} />{/if}
+{#if shoppingList.open}<ShoppingList {products} {loaded} stale={stalePrices} {refreshing} onretry={retry} />{/if}

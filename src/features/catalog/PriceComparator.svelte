@@ -1,9 +1,10 @@
 <script lang="ts">
   import { onMount } from 'svelte'
-  import { X, MapPin, Store, Check, TrendingDown, Clock, PackageOpen } from 'lucide-svelte'
+  import { X, MapPin, Store, Check, TrendingDown, Clock, PackageOpen, AlertTriangle } from 'lucide-svelte'
   import { formatPrice, toCents } from './model'
   import type { CatalogProduct } from './types'
-  let { product, onclose }: { product: CatalogProduct; onclose: () => void } = $props()
+  import AddToListButton from '../shopping-list/AddToListButton.svelte'
+  let { product, onclose, stale }: { product: CatalogProduct; onclose: () => void; stale: boolean } = $props()
   let dialog: HTMLDialogElement
   const updatedAt = (date: string) => {
     const value = new Date(date)
@@ -23,6 +24,7 @@
     <button class="icon-button" aria-label="Cerrar comparador" onclick={() => dialog.close()}><X size={22} aria-hidden="true" /></button>
   </div>
   {#if product.hasDemoData}<p class="comparison-demo"><strong>Datos de demostración.</strong> Precios y comerciantes ficticios; no representan precios reales de Manta.</p>{/if}
+  {#if stale}<div class="stale-price-notice" role="status"><AlertTriangle size={18} aria-hidden="true" /><p><strong>Precios desactualizados o pendientes de confirmar.</strong> El comparador usa los últimos datos recibidos. Las ofertas pueden haber cambiado.</p></div>{/if}
   {#if product.minPrice !== null}
     <div class="savings-panel">
       <div><span>Mejor precio disponible</span><strong>{formatPrice(product.minPrice)}<small> / lb</small></strong></div>
@@ -31,6 +33,7 @@
   {:else}
     <div class="empty-offers"><PackageOpen size={30} aria-hidden="true" /><h3>Por ahora no hay ofertas disponibles</h3><p>El mejor precio aparecerá cuando un comerciante tenga disponibilidad.</p></div>
   {/if}
+  <div class="comparison-add"><AddToListButton productId={product.id} name={product.name} /><small>Se agrega con 1 lb. Puedes cambiar la cantidad en Mi lista.</small></div>
   <div class="offers-heading"><h3>Ofertas por comerciante</h3><span>{product.offers.length} {product.offers.length === 1 ? 'oferta' : 'ofertas'}</span></div>
   <div class="offer-list">
     {#each product.offers as offer (offer.id)}

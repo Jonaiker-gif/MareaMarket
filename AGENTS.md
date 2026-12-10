@@ -4,9 +4,9 @@ Plataforma para Manta, Ecuador, que permitirá comparar precios de productos del
 
 Eslogan: **Del mar a tu mesa, al mejor precio.**
 
-## Etapa actual: catálogo funcional y comparador (etapa 3)
+## Etapa actual: lista de compras inteligente (etapa 4)
 
-La etapa 2 está completada. El único proyecto autorizado es **mareamarket**, referencia **vtolulgzwnozoqacyuxp**. La etapa 3 implementa catálogo, búsqueda, filtros, comparador y sincronización Realtime de offers. No modificar la base de datos ni volver a aplicar migraciones. No tocar TradeVisionAI, autenticación, panel de comerciantes ni la ficha de Builder Day. La lista de compras se integrará posteriormente.
+El catálogo y comparador de la etapa 3 están completados. El único proyecto autorizado es **mareamarket**, referencia **vtolulgzwnozoqacyuxp**. La etapa 4 añade lista persistente con cantidades y comparación de compra completa reutilizando los datos y el único canal del catálogo. No modificar Supabase ni migraciones, TradeVisionAI, autenticación, pagos, pedidos, panel de comerciantes ni la ficha de Builder Day.
 
 El usuario también autorizó crear un repositorio público en GitHub y desplegar en Vercel. Mantener .env.local fuera de Git y configurar solo las dos variables públicas en Vercel.
 
@@ -28,7 +28,18 @@ El usuario autorizó enviar la versión actual a Builder Day Manta. La entrega f
 - `supabase/tests/security.sql`: verificaciones de permisos y políticas de solo lectura.
 - `scripts/verify-supabase.mjs`: lectura real de la Data API y suscripción a Realtime sin escrituras.
 - `src/features/catalog/`: catálogo implementado, con Catalog.svelte, ProductCard, ProductVisual, PriceComparator, model.ts, service.ts y types.ts.
-- `src/features/shopping-list/` y `merchants/`: reservados para etapas posteriores. No implementar todavía esas funciones.
+- `src/features/shopping-list/`: model.ts (cálculos), storage.ts (validación/persistencia), state.svelte.ts (estado compartido), ShoppingList, QuantityInput y AddToListButton.
+- `src/features/merchants/`: reservado para una etapa posterior.
+
+## Lista de compras
+
+- Guardar solo productId y quantity en localStorage (mareamarket.shopping-list.v1). Validar UUID, cantidades finitas, duplicados y estructura; nunca persistir precios ni comerciantes.
+- Límites del MVP: 100 productos, de 0,001 a 1.000 lb y hasta 3 decimales. Cantidades inválidas no se guardan y suspenden el resumen hasta corregirlas.
+- Reutilizar CatalogProduct reactivo y el único canal existente. No crear otra suscripción o consulta periódica para la lista.
+- Multiplicar centavos por milésimas con enteros/BigInt, redondear cada subtotal a centavos y luego sumar. Ahorro = mayor costo comparable menos mínimo; porcentaje respecto al mayor. Excluir agotados.
+- Si falta cualquier producto/oferta, min/max/ahorro completos son null. Mostrar compra incompleta; el subtotal disponible nunca se etiqueta como total completo.
+- Agrupar mínimos por comerciante. La alternativa de un establecimiento exige disponibilidad de todos los productos con los mismos pesos.
+- Avisar de precios desactualizados en la lista y comparador cuando falle la sincronización. El ahorro excluye transporte y no crea reservas/pedidos.
 
 ## Catálogo y comparación
 
@@ -37,7 +48,7 @@ El usuario autorizó enviar la versión actual a Builder Day Manta. La entrega f
 - Sin ofertas disponibles, mostrar el estado correspondiente y no inventar precios. Mostrar todos los empates del mejor precio.
 - service.ts mantiene un canal por montaje para todos los eventos de offers, agrupa notificaciones y reconsulta el catálogo completo. Al suscribirse/reconectarse y al volver a primer plano, recuperar datos. Conservar la última consulta ante fallos, con indicador real del canal y avisos.
 - Al desmontar, cancelar peticiones y limpiar canal, timers y listeners. No añadir suscripciones en efectos que reaccionen a filtros o selección.
-- Comparador con dialog nativo, cierre por botón/Escape y datos derivados de la selección vigente. La lista de compras futura puede reutilizar CatalogProduct y sus ofertas; no almacenar copias obsoletas de la selección.
+- Comparador y lista con dialog nativo, cierre por botón/Escape y datos derivados de las selecciones vigentes; no almacenar copias obsoletas de precios.
 - Los image_url vacíos o fallidos usan ilustraciones Lucide; no son fotos verificadas de productos locales.
 - La etapa 3 no altera tablas, RLS, migraciones ni la ficha de Builder Day.
 
@@ -69,6 +80,7 @@ El usuario autorizó enviar la versión actual a Builder Day Manta. La entrega f
 - Desarrollo: `npm run dev`.
 - Antes de entregar: `npm run check` y `npm run build`.
 - `npm run test:catalog`: pruebas de búsqueda, filtros, comparaciones, empates, estados sin ofertas y Realtime simulado, incluidos fallos y limpieza. Requiere Node 24; sin dependencias adicionales.
+- `npm test`: las 6 pruebas de catálogo y 8 de compras; `npm run test:shopping-list` comprueba compras. CI ejecuta ambas suites.
 - Con .env.local y acceso de red: `npm run verify:supabase` verifica Data API y suscripción Realtime. No genera cambios para probar eventos.
 - Vista previa de producción: `npm run preview`.
 - Documentar cambios, comandos, errores y limitaciones. La publicación en GitHub y Vercel fue solicitada; otras publicaciones o cambios de acceso requieren una petición específica.

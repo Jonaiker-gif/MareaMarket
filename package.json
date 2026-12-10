@@ -4,6 +4,8 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
+    "test": "npm run test:catalog && npm run test:shopping-list",
+    "test:shopping-list": "node --test scripts/test-shopping-list.mjs",
     "test:catalog": "node --test scripts/test-catalog.mjs",
     "dev": "vite",
     "build": "vite build",

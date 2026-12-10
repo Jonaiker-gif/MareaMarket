@@ -1,7 +1,8 @@
 <script lang="ts">
-  import { ArrowDown, Fish, MapPin, Waves } from 'lucide-svelte'
+  import { ArrowDown, Fish, MapPin, Waves, ShoppingBag } from 'lucide-svelte'
   import BrandMark from './lib/components/BrandMark.svelte'
   import Catalog from './features/catalog/Catalog.svelte'
+  import { shoppingList } from './features/shopping-list/state.svelte.ts'
 </script>
 
 <svelte:head>
@@ -12,7 +13,7 @@
 <div class="page-shell">
   <header class="site-header">
     <a class="brand" href="#contenido" aria-label="MareaMarket, inicio"><BrandMark /><span>Marea<span class="brand-accent">Market</span></span></a>
-    <div class="header-links"><span class="location"><MapPin size={15} aria-hidden="true" /> Manta, Ecuador</span><a href="#catalogo">Explorar mercado <ArrowDown size={15} aria-hidden="true" /></a></div>
+    <div class="header-links"><span class="location"><MapPin size={15} aria-hidden="true" /> Manta, Ecuador</span><a href="#catalogo">Explorar mercado <ArrowDown size={15} aria-hidden="true" /></a><button class="shopping-access" aria-label={`Mi lista, ${shoppingList.entries.length} ${shoppingList.entries.length === 1 ? 'producto' : 'productos'}`} onclick={() => { shoppingList.open = true }}><ShoppingBag size={18} aria-hidden="true" /> Mi lista <span>{shoppingList.entries.length}</span></button></div>
   </header>
   <main id="contenido">
     <section class="market-hero" aria-labelledby="hero-title">
