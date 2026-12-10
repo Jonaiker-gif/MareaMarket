@@ -10,6 +10,10 @@ El usuario autorizó las tablas products, merchants y offers, RLS, datos de demo
 
 El usuario también autorizó crear un repositorio público en GitHub y desplegar en Vercel. Mantener .env.local fuera de Git y configurar solo las dos variables públicas en Vercel.
 
+Repositorio publicado: https://github.com/Jonaiker-gif/MareaMarket (main). Producción en Vercel: https://mareamarket.vercel.app. Ambos entornos Production/Preview tienen las variables VITE_ públicas del proyecto correcto.
+
+El formulario de Builder Day Manta tiene los enlaces preparados, sin enviar. La ficha y su vista previa no se pueden editar después del envío; el usuario debe decidir el momento de entrega mientras se continúa el MVP.
+
 ## Stack y organización
 
 - Svelte 5 con runas y snippets, Vite y TypeScript estricto.

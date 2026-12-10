@@ -87,7 +87,11 @@ npm run preview
 
 ## GitHub y Vercel
 
-Repositorio público: [Jonaiker-gif/MareaMarket](https://github.com/Jonaiker-gif/MareaMarket), rama `main`. GitHub Actions ejecuta instalación reproducible, check y build en cada push/PR. La publicación en Vercel está autorizada y en preparación, con Node.js 24, comando `npm run build` y directorio `dist` (incluidos en `vercel.json`). Configurar allí las mismas dos variables públicas y volver a desplegar tras cambiarlas. Nunca subir `.env.local` a GitHub.
+Aplicación pública: **[mareamarket.vercel.app](https://mareamarket.vercel.app)**.
+
+Repositorio público: [Jonaiker-gif/MareaMarket](https://github.com/Jonaiker-gif/MareaMarket), rama `main`. GitHub Actions ejecuta instalación reproducible, check y build en cada push/PR. Vercel está conectado al repositorio y tiene configuradas `VITE_SUPABASE_URL` y `VITE_SUPABASE_PUBLISHABLE_KEY` para Production y Preview. La compilación usa `npm run build` y el directorio `dist` (incluidos en `vercel.json`). Nunca subir `.env.local` a GitHub.
+
+El formulario de [Builder Day Manta](https://supabase.com/builderday/city/manta) tiene los dos enlaces preparados, pero aún no se ha enviado. El portal captura una vista previa fija y no permite editar la ficha después del envío.
 
 ## Reglas del MVP
 
