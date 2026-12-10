@@ -4,9 +4,9 @@ Plataforma para Manta, Ecuador, que permitirá comparar precios de productos del
 
 Eslogan: **Del mar a tu mesa, al mejor precio.**
 
-## Etapa actual: base de datos y conexión (etapa 2)
+## Etapa actual: catálogo funcional y comparador (etapa 3)
 
-El usuario autorizó las tablas products, merchants y offers, RLS, datos de demostración y Realtime para offers. El único proyecto autorizado es **mareamarket**, referencia **vtolulgzwnozoqacyuxp**. No modificar otros proyectos ni reutilizar la conexión anterior de TradeVisionAI. La interfaz sigue siendo una pantalla informativa; no implementar aún el catálogo ni el panel completo.
+La etapa 2 está completada. El único proyecto autorizado es **mareamarket**, referencia **vtolulgzwnozoqacyuxp**. La etapa 3 implementa catálogo, búsqueda, filtros, comparador y sincronización Realtime de offers. No modificar la base de datos ni volver a aplicar migraciones. No tocar TradeVisionAI, autenticación, panel de comerciantes ni la ficha de Builder Day. La lista de compras se integrará posteriormente.
 
 El usuario también autorizó crear un repositorio público en GitHub y desplegar en Vercel. Mantener .env.local fuera de Git y configurar solo las dos variables públicas en Vercel.
 
@@ -22,12 +22,24 @@ El usuario autorizó enviar la versión actual a Builder Day Manta. La entrega f
 - Git/GitHub para control de versiones y Vercel para despliegue.
 - `src/lib/components/`: componentes compartidos.
 - `src/lib/supabase/client.ts`: único punto de creación del cliente público.
-- `.env.local`: conexión pública autorizada; `src/main.ts` inicializa el cliente sin consultar tablas.
+- `.env.local`: conexión pública autorizada; el catálogo inicializa getSupabaseClient() al montar y maneja sus errores de configuración.
 - `src/lib/supabase/database.types.ts`: tipos generados por MCP desde el esquema real.
 - `supabase/migrations/`: migraciones aplicadas por MCP, con versiones alineadas con el historial remoto. No volver a aplicarlas al mismo proyecto.
 - `supabase/tests/security.sql`: verificaciones de permisos y políticas de solo lectura.
 - `scripts/verify-supabase.mjs`: lectura real de la Data API y suscripción a Realtime sin escrituras.
-- `src/features/catalog/`, `shopping-list/`, `merchants/`: carpetas reservadas, sin funcionalidad todavía.
+- `src/features/catalog/`: catálogo implementado, con Catalog.svelte, ProductCard, ProductVisual, PriceComparator, model.ts, service.ts y types.ts.
+- `src/features/shopping-list/` y `merchants/`: reservados para etapas posteriores. No implementar todavía esas funciones.
+
+## Catálogo y comparación
+
+- Consultar siempre products, merchants y offers mediante el cliente tipado; no sustituir respuestas por fixtures.
+- model.ts concentra normalización sin tildes, filtros, orden y cálculos en centavos. El ahorro por libra es mayor menos menor precio disponible, y el porcentaje usa el mayor precio como denominador. Excluir agotados, valores inválidos y ofertas sin comerciante.
+- Sin ofertas disponibles, mostrar el estado correspondiente y no inventar precios. Mostrar todos los empates del mejor precio.
+- service.ts mantiene un canal por montaje para todos los eventos de offers, agrupa notificaciones y reconsulta el catálogo completo. Al suscribirse/reconectarse y al volver a primer plano, recuperar datos. Conservar la última consulta ante fallos, con indicador real del canal y avisos.
+- Al desmontar, cancelar peticiones y limpiar canal, timers y listeners. No añadir suscripciones en efectos que reaccionen a filtros o selección.
+- Comparador con dialog nativo, cierre por botón/Escape y datos derivados de la selección vigente. La lista de compras futura puede reutilizar CatalogProduct y sus ofertas; no almacenar copias obsoletas de la selección.
+- Los image_url vacíos o fallidos usan ilustraciones Lucide; no son fotos verificadas de productos locales.
+- La etapa 3 no altera tablas, RLS, migraciones ni la ficha de Builder Day.
 
 ## Reglas de producto
 
@@ -56,6 +68,7 @@ El usuario autorizó enviar la versión actual a Builder Day Manta. La entrega f
 - Node.js 24 LTS y npm; `npm ci` para instalar desde el lockfile.
 - Desarrollo: `npm run dev`.
 - Antes de entregar: `npm run check` y `npm run build`.
+- `npm run test:catalog`: pruebas de búsqueda, filtros, comparaciones, empates, estados sin ofertas y Realtime simulado, incluidos fallos y limpieza. Requiere Node 24; sin dependencias adicionales.
 - Con .env.local y acceso de red: `npm run verify:supabase` verifica Data API y suscripción Realtime. No genera cambios para probar eventos.
 - Vista previa de producción: `npm run preview`.
 - Documentar cambios, comandos, errores y limitaciones. La publicación en GitHub y Vercel fue solicitada; otras publicaciones o cambios de acceso requieren una petición específica.

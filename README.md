@@ -2,103 +2,116 @@
 
 **Del mar a tu mesa, al mejor precio.**
 
-Aplicación web para comparar precios de productos del mar de comerciantes locales en Manta, Ecuador, preparar listas de compras y descubrir la alternativa más económica.
+Catálogo y comparador público de productos del mar para Manta, Ecuador. Svelte 5, Vite, TypeScript estricto, Supabase, Lucide y CSS responsive. Node.js 24 y npm.
 
-## Estado: etapa 2, base de datos y conexión
+- Aplicación: **[mareamarket.vercel.app](https://mareamarket.vercel.app)**.
+- GitHub público: [Jonaiker-gif/MareaMarket](https://github.com/Jonaiker-gif/MareaMarket), rama `main`.
+- Único proyecto Supabase autorizado: **mareamarket**, referencia `vtolulgzwnozoqacyuxp`.
 
-Incluye una pantalla pública en español, diseño responsive, iconos Lucide, componentes reutilizables y un cliente de Supabase configurado mediante variables de entorno. El punto de entrada inicializa el cliente público sin consultar ni modificar tablas. La pantalla también funciona sin credenciales.
+## Estado: etapa 3
 
-La base de datos está creada exclusivamente en **mareamarket** (referencia `vtolulgzwnozoqacyuxp`). Incluye 8 productos, 4 comerciantes ficticios y 32 ofertas con disponibilidad y precios variados. **Todos tienen `is_demo=true`: NO son precios reales de Manta.** Los comerciantes también llevan `[DEMO]` en el nombre y tienen `user_id=NULL`.
+Catálogo conectado a las tablas reales `products`, `merchants` y `offers` mediante `getSupabaseClient()`, tipado con el esquema generado de Supabase. Incluye:
 
-La interfaz todavía es una pantalla informativa: el catálogo, las listas y el panel de autenticación se desarrollarán en etapas posteriores. No se modificó TradeVisionAI ni ningún otro proyecto.
+- Tarjetas con nombre, categoría, descripción, imagen HTTPS o ilustración Lucide, menor precio disponible en USD/lb y número de comerciantes.
+- Búsqueda instantánea sin distinción de mayúsculas ni tildes, categorías dinámicas, filtro de disponibilidad y orden por nombre o menor precio disponible.
+- Comparador con comerciante, mercado, ubicación, disponibilidad y fecha de actualización en hora de Manta. Las ofertas disponibles se ordenan por precio y las agotadas quedan al final. Se destacan todos los empates del mejor precio.
+- Diferencia por libra: `mayor precio disponible - menor precio disponible`. Porcentaje: `diferencia / mayor precio disponible × 100`. Se calculan en centavos y excluyen agotados. Sin disponibilidad se muestra un estado explícito; con un solo precio o empate la diferencia es cero.
+- Realtime para INSERT, UPDATE y DELETE de offers, con indicador basado en el estado real del canal, recuperación de datos y limpieza al desmontar.
+- Estados de carga, error con reintento, datos anteriores sin conexión y resultados vacíos. Interfaz en español, responsive y comparador con dialog nativo accesible.
 
-## Stack
+**Datos de demostración:** los 8 productos, 4 comerciantes ficticios y 32 ofertas iniciales tienen `is_demo=true`. No son precios reales de Manta. Los comerciantes llevan `[DEMO]` en el nombre y `user_id=NULL`. El aviso es visible tanto en catálogo como en comparador; los datos siempre provienen de Supabase.
 
-Svelte 5 · Vite · TypeScript · Supabase · Lucide · CSS. Repositorio Git local preparado para GitHub y configuración de compilación para Vercel.
+La lista de compras, autenticación y panel de comerciantes quedan para etapas posteriores. Esta etapa no modifica la base de datos, las migraciones, TradeVisionAI ni la ficha del evento.
 
 ## Inicio local
-
-Requisitos: Node.js 24 LTS, npm y Git.
 
 ```sh
 npm ci
 npm run dev
 ```
 
-Abre la URL que indique Vite. Si tu instalación no tiene `.env.local`, copia la plantilla con `Copy-Item .env.example .env.local` en PowerShell (o `cp .env.example .env.local` en una shell compatible) y completa las variables. No sobrescribas una configuración existente.
-
-## Supabase y secretos
-
-La conexión autorizada se configura en `.env.local`, excluido de Git. En una instalación nueva, completa estas variables con los valores públicos del proyecto autorizado:
+Si no existe `.env.local`, copia `.env.example` con `Copy-Item .env.example .env.local` en PowerShell y configura:
 
 ```dotenv
-VITE_SUPABASE_URL=https://TU-PROYECTO.supabase.co
+VITE_SUPABASE_URL=https://vtolulgzwnozoqacyuxp.supabase.co
 VITE_SUPABASE_PUBLISHABLE_KEY=sb_publishable_TU_CLAVE_PUBLICA
 ```
 
-Reinicia Vite después de cambiar las variables. Usa exclusivamente la clave pública moderna (`sb_publishable_`). Vite expone el prefijo predeterminado `VITE_`; sus valores son visibles en el navegador: **nunca** colocar claves secretas ni `service_role`.
+No sobrescribas una configuración existente. Reinicia Vite si cambias variables. `.env.local` está excluido de Git. Todo valor `VITE_` es visible en el navegador: nunca colocar claves secretas ni `service_role`.
 
-`getSupabaseClient()` en `src/lib/supabase/client.ts` utiliza `@supabase/supabase-js` e `import.meta.env` para crear un único cliente cuando están presentes ambas variables. `src/main.ts` lo invoca al arrancar. Devuelve `null` si faltan; rechaza claves con otro prefijo o URL sin HTTPS. La validación del prefijo no sustituye la revisión de variables antes de compilar: Vite puede incluir en el bundle cualquier variable pública utilizada.
+El catálogo inicializa el cliente al montar y maneja errores de configuración. `getSupabaseClient()` reutiliza una instancia, devuelve `null` si faltan variables y rechaza claves sin prefijo público, URL sin HTTPS y hosts distintos de mareamarket. La validación no sustituye la revisión de variables antes de compilar.
 
-Las tablas `products`, `merchants` y `offers` tienen RLS y permisos explícitos para la Data API. La lectura es pública. Las sesiones autenticadas no anónimas solo pueden insertar, actualizar o eliminar sus propias ofertas mediante `merchants.user_id = auth.uid()`. Las actualizaciones admiten únicamente `price_per_lb` y `available`; el propietario y el producto no se pueden cambiar. Un trigger mantiene `updated_at`.
-
-Los productos y comerciantes se administran desde Supabase. Para incorporar un comerciante real, un administrador debe vincular su fila con un usuario de Auth; no existe autorregistro de comerciantes en esta etapa. Las filas demo sin `user_id` quedan fuera de las políticas de escritura del navegador.
-
-`offers` está incluida en la publicación `supabase_realtime`. No se habilitó Realtime para otras tablas. Las migraciones en `supabase/migrations/` ya fueron aplicadas mediante MCP y sus versiones coinciden con el historial remoto; no volver a ejecutarlas contra este mismo proyecto.
-
-Referencia: [inicialización del cliente](https://supabase.com/docs/reference/javascript/initializing) y [claves públicas de Supabase](https://supabase.com/docs/guides/api/api-keys).
-
-## Estructura
+## Arquitectura
 
 ```text
 src/
-  App.svelte                 Pantalla inicial
-  app.css                    Estilos globales responsive
-  main.ts                    Punto de entrada
-  vite-env.d.ts              Tipos de variables de entorno
+  App.svelte                       Encabezado comercial y catálogo
+  app.css                          Estilos responsive y estados
+  main.ts                          Punto de entrada
+  vite-env.d.ts                    Variables VITE_ tipadas
   lib/
-    components/              BrandMark y FeatureCard
-    supabase/client.ts       Cliente público diferido
-    supabase/database.types.ts Tipos generados desde Supabase
+    components/                    BrandMark y FeatureCard
+    supabase/client.ts             Cliente único tipado
+    supabase/database.types.ts     Tipos generados del esquema real
   features/
-    catalog/                 Reservado para catálogo y comparación
-    shopping-list/           Reservado para lista, total y ahorro
-    merchants/               Reservado para el panel autenticado
-public/favicon.svg           Identidad visual
-AGENTS.md                    Contexto y reglas para futuras etapas
-vercel.json                  Compilación de Vite para Vercel
-supabase/migrations/         Esquema, RLS, seed demo y Realtime
-supabase/tests/security.sql  Verificaciones SQL de solo lectura
-scripts/verify-supabase.mjs  Verificación Data API y suscripción Realtime
+    catalog/
+      Catalog.svelte               Carga, estados, filtros y selección
+      ProductCard.svelte           Tarjeta reutilizable
+      ProductVisual.svelte         Imagen o ilustración alternativa
+      PriceComparator.svelte       Comparación por producto
+      model.ts                     Búsqueda, orden y cálculos
+      service.ts                   Lecturas y ciclo de Realtime
+      types.ts                     Tipos derivados de Database
+    shopping-list/                 Reservado para lista de compras
+    merchants/                     Reservado para panel autenticado
+supabase/migrations/               Migraciones YA aplicadas por MCP
+supabase/tests/security.sql        Verificaciones SQL de solo lectura
+scripts/test-catalog.mjs           Pruebas de lógica y sincronización
+scripts/verify-supabase.mjs        Lectura real de Data API y suscripción
+.github/workflows/ci.yml           Check, pruebas y build
+vercel.json                       Configuración de compilación
 ```
+
+`CatalogProduct` y sus ofertas pueden reutilizarse para la futura lista de compras. La selección guarda el identificador y deriva los datos vigentes para no dejar precios obsoletos en un comparador abierto.
+
+## Sincronización y recuperación
+
+Un canal por montaje escucha todos los eventos de offers. Agrupa eventos durante 150 ms y reconsulta las tres tablas, sin depender de columnas ausentes en DELETE. Reconsulta después de suscribirse, al recuperar red y al volver a una pestaña visible. Tras fallos reintenta el canal cada 5 segundos; si el canal o una consulta falla, recupera datos cada 30 segundos en primer plano. Las lecturas tienen un límite de 15 segundos.
+
+Al desmontar cancela lecturas y elimina canal, temporizadores y listeners. Conserva los últimos datos ante errores con avisos visibles. “En vivo” depende de SUBSCRIBED y no se muestra durante desconexiones conocidas o consultas fallidas.
+
+## Base de datos y seguridad
+
+Las tablas products, merchants y offers tienen RLS y permisos explícitos para Data API. Lectura pública para anon/authenticated. Las sesiones autenticadas no anónimas solo pueden insertar, actualizar o eliminar sus propias ofertas mediante `merchants.user_id = auth.uid()`, con USING y WITH CHECK. Solo pueden actualizar `price_per_lb` y `available`; un trigger mantiene `updated_at`.
+
+Productos y comerciantes se administran en Supabase. Un administrador debe vincular un comerciante real con Auth; no hay autorregistro en esta etapa. Las filas demo sin user_id no pueden gestionarse desde el navegador. `offers` es la única tabla añadida a la publicación `supabase_realtime`.
+
+Las dos migraciones locales ya están aplicadas y alineadas con el historial remoto. **No volver a aplicarlas** al mismo proyecto.
 
 ## Verificación
 
 ```sh
 npm run check
+npm run test:catalog
 npm run build
 npm run verify:supabase
 npm run preview
 ```
 
-`check` ejecuta Svelte Check y TypeScript; `build` genera `dist/`. El archivo `package-lock.json` permite instalaciones reproducibles. `node_modules/`, `dist/`, `.vercel/` y los archivos de entorno privados están excluidos de Git.
+`test:catalog` usa Node.js 24, sin dependencias adicionales. Prueba búsqueda, filtros, orden, centavos, empates, agotados, ausencia de ofertas y eventos Realtime simulados, fallos, recuperación y limpieza. Sus fixtures nunca se usan como datos de la aplicación.
 
-`verify:supabase` requiere `.env.local` y red. Comprueba la lectura pública, las marcas de demostración, las relaciones y una suscripción a Realtime para `offers`, sin modificar datos. `supabase/tests/security.sql` inspecciona permisos y políticas en modo de solo lectura. La herramienta rechazó una prueba transaccional de escritura; no se ejecutó una prueba integral con dos sesiones reales de comerciantes.
+`verify:supabase` requiere `.env.local` y red. Verifica la lectura pública de los 8 productos, 4 comerciantes y 32 ofertas, las marcas de demostración, relaciones y una suscripción Realtime, sin escrituras.
 
-## GitHub y Vercel
+En navegador se comprobaron búsqueda CAMARON, categoría Molusco, orden, disponibilidad, vacío, limpieza de filtros y comparador en escritorio y móvil de 390 px, sin desbordamiento horizontal ni errores de consola. En camarón se comprobó que la oferta agotada más barata queda fuera del mejor precio y del ahorro. No se provocaron cambios INSERT/UPDATE/DELETE en la base de datos; esos eventos se probaron con un cliente simulado.
 
-Aplicación pública: **[mareamarket.vercel.app](https://mareamarket.vercel.app)**.
+Las verificaciones de RLS de la etapa 2 inspeccionaron permisos y políticas en modo de solo lectura. Una prueba transaccional de escritura fue rechazada por la herramienta, por lo que no se afirma haber probado escrituras con dos sesiones reales.
 
-Repositorio público: [Jonaiker-gif/MareaMarket](https://github.com/Jonaiker-gif/MareaMarket), rama `main`. GitHub Actions ejecuta instalación reproducible, check y build en cada push/PR. Vercel está conectado al repositorio y tiene configuradas `VITE_SUPABASE_URL` y `VITE_SUPABASE_PUBLISHABLE_KEY` para Production y Preview. La compilación usa `npm run build` y el directorio `dist` (incluidos en `vercel.json`). Nunca subir `.env.local` a GitHub.
+## Publicación y límites
 
-**MareaMarket fue enviado y aceptado en [Builder Day Manta](https://supabase.com/builderday/city/manta).** El portal confirmó los cinco controles: aplicación accesible, repositorio propio y nuevo, captura y video, fair-play y aparición en el ranking. El código y el sitio desplegado pueden seguir mejorándose; el portal conserva la vista previa capturada al enviar.
+GitHub Actions ejecuta `npm ci`, check, pruebas de catálogo y build en cada push/PR. Vercel está conectado a main y tiene las dos variables públicas configuradas para Production y Preview; compila con `npm run build` y publica `dist/`. No se versionan `.env.local`, `dist`, node_modules ni archivos temporales de Supabase.
 
-## Reglas del MVP
+MareaMarket ya fue aceptado en [Builder Day Manta](https://supabase.com/builderday/city/manta). La ficha del evento permanece intacta; el repositorio y el sitio pueden seguir mejorándose.
 
-- Español, dólares estadounidenses y precios por libra.
-- Consumidores con acceso público; comerciantes autenticados.
-- Ningún dato ficticio se presenta como precio real de Manta.
-- Escrituras protegidas por RLS y pertenencia del registro.
-- Funcionalidad, seguridad y rapidez, sin frameworks adicionales innecesarios.
+Límites del MVP: el catálogo actual cabe en una lectura de la Data API; habrá que paginar para conjuntos grandes. Las imágenes vacías usan ilustraciones. Solo offers tiene Realtime; los cambios de productos/comerciantes se recuperan al actualizar, volver a la pestaña o recibir eventos de ofertas. La lista de compras y el panel quedan pendientes.
 
-Consulta `AGENTS.md` antes de continuar con la siguiente etapa.
+Consulta AGENTS.md antes de continuar otra etapa.

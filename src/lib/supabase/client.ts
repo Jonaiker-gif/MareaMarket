@@ -21,6 +21,9 @@ export function getSupabaseClient(): SupabaseClient<Database> | null {
   if (parsedUrl.protocol !== 'https:') {
     throw new Error('VITE_SUPABASE_URL debe utilizar HTTPS.')
   }
+  if (parsedUrl.hostname !== 'vtolulgzwnozoqacyuxp.supabase.co') {
+    throw new Error('La conexión debe apuntar al proyecto mareamarket autorizado.')
+  }
 
   client = createClient<Database>(url, publishableKey)
   return client
